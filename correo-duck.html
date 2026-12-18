@@ -92,7 +92,7 @@ details input{margin-top:8px}
 const $=i=>document.getElementById(i);
 const to=$('to'),user=$('user'),res=$('res'),err=$('err'),copy=$('copy'),mail=$('mail');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-user.value=store.get("duckUser","");
+user.value=store.get("duckUser","");if(!user.value)document.querySelector("details").open=true;
 let recent=store.get('duckRecent',[]);
 let current='';
 
