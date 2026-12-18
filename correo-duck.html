@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correo Duck</title>
+<meta name="claude:search" content="Herramienta para escribir correos nuevos desde una dirección @duck.com de DuckDuckGo Email Protection. Escribes el correo del destinatario y la página arma la dirección de reenvío especial, con botones para copiarla o abrirla en la app de correo. Fondo naranja pato con una tarjeta blanca. También llamado generador de direcciones duck.com o convertidor de alias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#de5833,#2a1710);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#1b1b1b,#f3f1ee);--mute:light-dark(#6b6b6b,#a9a6a1);--line:light-dark(#e6e2dc,#34373b);--acc:light-dark(#de5833,#ff7a52);--soft:light-dark(#fff3ee,#2e211c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:max(20px,env(safe-area-inset-top)) 16px 32px}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;color:#fff;margin:8px 0 20px}
+header svg{flex:none;width:56px;height:56px}
+header h1{font-size:34px}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input{width:100%;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:50px}
+input:focus{border-color:var(--acc);outline:none}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+.err{color:#c62828;font-size:14px;margin:8px 0 0;min-height:1em}
+.out{margin-top:18px;background:var(--soft);border-radius:14px;padding:14px;border:2px dashed var(--acc)}
+.out small{color:var(--mute);font-size:13px}
+.out code{display:block;font:600 16px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin-top:4px;color:var(--ink)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:0;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.p{background:var(--acc);color:#fff}
+.s{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:30px}
+details input{margin-top:8px}
+.recent{margin-top:20px}
+.recent h2{font-size:17px;margin-bottom:8px}
+.recent ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.recent button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.tip{color:#fff;font-size:14px;margin:18px 4px 0;line-height:1.45}
+.tip b{font-weight:600}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff"/><rect x="14" y="20" width="36" height="25" rx="4" fill="#de5833"/><path d="M15 22l17 13 17-13" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+<div><h1>Correo Duck</h1><p>Escribe desde tu dirección @duck.com</p></div>
+</header>
+
+<section class="card">
+<form id="f" autocomplete="off">
+<label for="to">¿A quién le escribes?</label>
+<input id="to" type="email" inputmode="email" placeholder="brian@gmail.com" autocapitalize="off" spellcheck="false">
+<p class="err" id="err"></p>
+</form>
+
+<div class="out">
+<small>Envía tu correo a esta dirección:</small>
+<code id="res">Escribe un correo arriba</code>
+</div>
+
+<div class="btns">
+<button class="btn p" id="copy" type="button" aria-disabled="true">Copiar</button>
+<a class="btn s" id="mail" href="#" aria-disabled="true">Abrir en Mail</a>
+</div>
+
+<details>
+<summary>Tu dirección duck.com</summary>
+<input id="user" type="text" value="" placeholder="tuusuario" autocapitalize="off" spellcheck="false" aria-label="Usuario de duck.com">
+<p class="hint">Solo la parte antes de @duck.com.</p>
+</details>
+
+<div class="recent" id="recentBox" hidden>
+<h2>Recientes</h2>
+<ul id="recent"></ul>
+</div>
+</section>
+
+<p class="tip"><b>Importante:</b> envía el correo desde la cuenta real que tienes vinculada a DuckDuckGo. Desde otra cuenta no se reenvía.</p>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const to=$('to'),user=$('user'),res=$('res'),err=$('err'),copy=$('copy'),mail=$('mail');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+user.value=store.get("duckUser","");
+let recent=store.get('duckRecent',[]);
+let current='';
+
+function clean(s){
+  s=s.trim();
+  const m=s.match(/<([^>]+)>/);if(m)s=m[1];
+  return s.replace(/^mailto:/i,'').trim().toLowerCase();
+}
+function build(){
+  const u=user.value.trim().replace(/@duck\.com$/i,'').toLowerCase();
+  const e=clean(to.value);
+  current='';err.textContent='';
+  if(!e){res.textContent='Escribe un correo arriba';toggle(false);return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){res.textContent='…';err.textContent='Revisa el correo, falta algo.';toggle(false);return}
+  if(!u){res.textContent='…';err.textContent='Falta tu usuario de duck.com.';toggle(false);return}
+  if(/@duck\.com$/.test(e)){res.textContent=e;current=e;toggle(true);return}
+  current=e.replace('@','_at_')+'_'+u+'@duck.com';
+  res.textContent=current;toggle(true);
+}
+function toggle(on){
+  copy.setAttribute('aria-disabled',!on);mail.setAttribute('aria-disabled',!on);
+  mail.href=on?'mailto:'+current:'#';
+}
+function remember(){
+  const e=clean(to.value);if(!e)return;
+  recent=[e,...recent.filter(x=>x!==e)].slice(0,8);store.set('duckRecent',recent);drawRecent();
+}
+function drawRecent(){
+  const ul=$('recent');ul.textContent='';
+  $('recentBox').hidden=!recent.length;
+  recent.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{to.value=r;build()};li.append(b);ul.append(li)});
+}
+to.addEventListener('input',build);
+user.addEventListener('input',()=>{store.set('duckUser',user.value.trim());build()});
+$('f').addEventListener('submit',e=>{e.preventDefault();build()});
+copy.addEventListener('click',async()=>{
+  if(!current)return;
+  try{await navigator.clipboard.writeText(current);copy.textContent='¡Copiado!'}
+  catch(e){const r=document.createRange();r.selectNodeContents(res);const s=getSelection();s.removeAllRanges();s.addRange(r);copy.textContent='Selecciona y copia'}
+  remember();setTimeout(()=>copy.textContent='Copiar',1800);
+});
+mail.addEventListener('click',()=>{if(current)remember()});
+drawRecent();build();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
